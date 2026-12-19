@@ -16,7 +16,7 @@ healthRouter.get("/", (c) => {
 
 healthRouter.get("/health", async (c) => {
   try {
-    await client`select 1`;
+    await client.query("select 1");
   } catch (error) {
     console.error("[ERROR]: Database health check failed: ", error);
     throw new DbConnectionError("Query failed, database connection might be unhealthy.");

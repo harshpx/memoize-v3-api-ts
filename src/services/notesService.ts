@@ -172,10 +172,12 @@ export const notesService = {
       .delete(notes)
       .where(and(eq(notes.id, noteId), eq(notes.userId, userId)));
 
-    if (deleteResult.rowCount === 0) {
+    const rowCount = Number(deleteResult.rowCount ?? 0);
+
+    if (rowCount === 0) {
       throw new NotFoundError("Note not found or user does not have permission to delete");
     }
 
-    return deleteResult.rowCount;
+    return rowCount;
   },
 };

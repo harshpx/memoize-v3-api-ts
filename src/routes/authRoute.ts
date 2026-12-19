@@ -6,6 +6,12 @@ import { authService } from "@/services/authService";
 import { getCookie } from "hono/cookie";
 import { AuthError, NotProvidedError } from "@/utils/errors";
 import { refreshTokenService } from "@/services/refreshTokenService";
+import { passwordResetService } from "@/services/passwordResetService";
+import {
+  passwordResetSendSchema,
+  passwordResetCheckSchema,
+  passwordResetSchema,
+} from "@/utils/schemas";
 
 const authRouter = new Hono();
 
@@ -88,6 +94,25 @@ authRouter.get("/check-username", async (c) => {
   }
   const available = await authService.checkUsernameAvailability(username);
   return c.json(apiResponse(available));
+});
+
+// Password reset routes
+authRouter.post("/reset-password-send", validateRequest(passwordResetSendSchema), async (c) => {
+  const { email } = c.req.valid("json");
+  await passwordResetService.sendResetCode(email);
+  return c.json(apiResponse(true));
+});
+
+authRouter.post("/reset-password-check", validateRequest(passwordResetCheckSchema), async (c) => {
+  const { email, verificationCode } = c.req.valid("json");
+  const isValid = await passwordResetService.verifyResetCode(email, verificationCode);
+  return c.json(apiResponse(isValid));
+});
+
+authRouter.post("/reset-password", validateRequest(passwordResetSchema), async (c) => {
+  const { email, verificationCode, newPassword } = c.req.valid("json");
+  await passwordResetService.resetPassword(email, verificationCode, newPassword);
+  return c.json(apiResponse(true));
 });
 
 export default authRouter;

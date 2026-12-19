@@ -1,5 +1,7 @@
 import type { CookieOptions } from "hono/utils/cookie";
-import type { Role } from "./enums";
+import type { Role, VerificationType, EventType, EventRepeat, ChatType } from "./enums";
+
+export type { Role, VerificationType, EventType, EventRepeat, ChatType };
 import type { Env } from "hono";
 
 export interface AppEnv extends Env {
@@ -74,4 +76,64 @@ export interface Note {
   isArchived?: boolean | null;
   isDeleted?: boolean | null;
   deletedAt?: Date | null;
+}
+
+export interface Event {
+  id: string;
+  title: string;
+  description?: string | null;
+  location?: string | null;
+  start: Date;
+  end: Date;
+  eventType: EventType;
+  eventRepeat: EventRepeat;
+  userId: string;
+  createdAt: Date;
+  updatedAt: Date;
+  isDeleted?: boolean | null;
+  deletedAt?: Date | null;
+}
+
+export interface EventModifyRequest {
+  title: string;
+  description?: string | null;
+  location?: string | null;
+  start: string;
+  end: string;
+  eventType: EventType;
+  eventRepeat: EventRepeat;
+}
+
+export interface EventsByDate {
+  date: string;
+  events: Event[];
+}
+
+export interface Conversation {
+  id: string;
+  userId: string;
+  name: string;
+  isProperName: boolean;
+  isNew: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface Chat {
+  id: string;
+  conversationId: string;
+  content: string;
+  type: ChatType;
+  createdAt: Date;
+}
+
+export interface PasswordResetRequest {
+  email: string;
+  verificationCode: string;
+  newPassword: string;
+}
+
+export interface VerificationCodeCheckRequest {
+  email: string;
+  verificationCode: string;
 }

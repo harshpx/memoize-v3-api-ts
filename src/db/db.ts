@@ -1,6 +1,9 @@
-import { drizzle } from "drizzle-orm/neon-http";
+import { drizzle } from "drizzle-orm/node-postgres";
 import * as entities from "@/db/entities";
-import { neon } from "@neondatabase/serverless";
+import { Pool } from "pg";
+
+// Disable self-signed certificate verification for managed DB (Aiven)
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 
 const connectionString = process.env.DATABASE_URL;
 
@@ -9,10 +12,15 @@ if (!connectionString) {
   process.exit(1);
 }
 
-export const client = neon(connectionString);
+export const pool = new Pool({
+  connectionString,
+  ssl: { rejectUnauthorized: false },
+});
+
+export const client = pool;
 
 try {
-  await client`SELECT 1`;
+  await pool.query("SELECT 1");
   console.info("[INFO]: Database connection established successfully.");
 } catch (error) {
   console.error(
@@ -22,6 +30,6 @@ try {
   process.exit(1);
 }
 
-export const db = drizzle(client, { schema: { ...entities } });
+export const db = drizzle(pool, { schema: { ...entities } });
 
 export type Database = typeof db;
